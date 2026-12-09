@@ -1,3 +1,4 @@
+#include <iostream>
 #include "Game.h"
 #include "Utils.h"
 #include "data/DataCenter.h"
@@ -44,6 +45,10 @@ Game::execute() {
 				break;
 			} case ALLEGRO_EVENT_KEY_DOWN: {
 				DC->key_state[event.keyboard.keycode] = true;
+				
+				if (state == STATE::LEVEL && event.keyboard.keycode == ALLEGRO_KEY_UP) {
+					panda.jump();
+    			}
 				break;
 			} case ALLEGRO_EVENT_KEY_UP: {
 				DC->key_state[event.keyboard.keycode] = false;
@@ -176,6 +181,11 @@ Game::game_update() {
 			}
 			break;
 		} case STATE::LEVEL: {
+			// 熊貓滑行：按住向下鍵
+			panda.slide(DC->key_state[ALLEGRO_KEY_DOWN]);
+
+			// 更新熊貓的位置
+			panda.update();
 			static bool BGM_played = false;
 			if(!BGM_played) {
 				background = SC->play(background_sound_path, ALLEGRO_PLAYMODE_LOOP);
@@ -252,6 +262,7 @@ Game::game_draw() {
 			DC->level->draw();
 			ui->draw();
 			OC->draw();
+			panda.draw();
 		}
 	}
 	switch(state) {

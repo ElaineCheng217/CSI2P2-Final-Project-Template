@@ -3,6 +3,7 @@
 
 #include <allegro5/allegro.h>
 #include "UI.h"
+#include "Panda.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -38,6 +39,7 @@ private:
 	ALLEGRO_TIMER *timer;
 	ALLEGRO_EVENT_QUEUE *event_queue;
 	UI *ui;
+	Panda panda;
 };
 
 #endif
