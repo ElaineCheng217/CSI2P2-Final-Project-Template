@@ -1,14 +1,15 @@
 #include <iostream>
 #include "Panda.h"
 #include <allegro5/allegro_primitives.h>
+#include <allegro5/allegro_image.h>
 
 // 遊戲世界的物理參數
 constexpr float GROUND_Y = 0.0f;
 constexpr float GRAVITY = -0.6f;
-constexpr float JUMP_SPEED = 13.0f; //向上跳的時候的初始速度
+constexpr float JUMP_SPEED = 15.0f; //向上跳的時候的初始速度
 
 // 地面在螢幕上的位置(用於畫面繪製)
-constexpr float SCREEN_GROUND_Y = 450.0f;
+constexpr float SCREEN_GROUND_Y = 525.0f;
 
 // 熊貓的建構子
 Panda::Panda() {
@@ -18,16 +19,43 @@ Panda::Panda() {
 
     isJumping = false;
     isSliding = false;
+
+    normalBitmap = NULL;
+    jumpBitmap = NULL;
+    slideBitmap = NULL;
 }
 
-// 跳躍
-/*void Panda::jump() {
-    // 沒有跳躍或滑行時才能起跳
-    if (!isJumping && !isSliding) {
-        velocityY = JUMP_SPEED;
-        isJumping = true;
+void Panda::init() {
+    normalBitmap = al_load_bitmap("assets/image/normal_panda.png");
+    jumpBitmap = al_load_bitmap("assets/image/jumping_panda.png");
+    slideBitmap = al_load_bitmap("assets/image/sliding_panda.png");
+
+    if (!normalBitmap || !jumpBitmap || !slideBitmap) {
+        std::cerr << "Failed to load panda images!"<< std::endl;
     }
-}*/
+}
+
+void Panda::destroy() {
+    if (normalBitmap) {
+        al_destroy_bitmap(normalBitmap);
+        normalBitmap = NULL;
+    }
+
+    if (jumpBitmap) {
+        al_destroy_bitmap(jumpBitmap);
+        jumpBitmap = NULL;
+    }
+
+    if (slideBitmap) {
+        al_destroy_bitmap(slideBitmap);
+        slideBitmap = NULL;
+    }
+}
+
+Panda::~Panda() {
+    destroy();
+}
+
 void Panda::jump() {
     
 
@@ -60,18 +88,35 @@ void Panda::update() {
 
 // 繪製熊貓
 void Panda::draw() {
-    // 滑行時降低身體高度
-    float height = isSliding ? 35.0f : 70.0f;
+    // 選擇目前應該顯示的圖片
+    ALLEGRO_BITMAP* currentBitmap = normalBitmap;
 
-    // 將世界座標轉換成螢幕座標 因為螢幕座標的左上角是(0,0)
+    if (isJumping) {
+        currentBitmap = jumpBitmap;
+    }
+    else if (isSliding) {
+        currentBitmap = slideBitmap;
+    }
+
+    if (currentBitmap == nullptr) {
+        return;
+    }
+
+    // 設定圖片的繪製尺寸
+    float width = 200.0f;
+    float height = isSliding ? 150.0f : 240.0f;
+
+    // 世界座標轉換成螢幕座標
     float screenY = SCREEN_GROUND_Y - y;
 
-    // 暫時使用矩形代表熊貓(改)
-    al_draw_filled_rectangle(
-        x, //左
-        screenY - height,//上
-        x + 70.0f,//右
-        screenY,//下
-        al_map_rgb(230, 230, 230)//顏色
+    // 繪製熊貓圖片
+    al_draw_scaled_bitmap(
+        currentBitmap,
+        0, 0,
+        al_get_bitmap_width(currentBitmap),
+        al_get_bitmap_height(currentBitmap),
+        x, screenY - height,
+        width, height,
+        0
     );
 }

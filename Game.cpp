@@ -147,6 +147,8 @@ Game::game_init() {
 
 	// game start
 	background = IC->get(background_img_path);
+	scrollingbackground.init(DC->window_width,DC->window_height);
+	panda.init();
 	debug_log("Game state: change to START\n");
 	state = STATE::START;
 	al_start_timer(timer);
@@ -186,6 +188,7 @@ Game::game_update() {
 
 			// 更新熊貓的位置
 			panda.update();
+			scrollingbackground.update();
 			static bool BGM_played = false;
 			if(!BGM_played) {
 				background = SC->play(background_sound_path, ALLEGRO_PLAYMODE_LOOP);
@@ -239,30 +242,19 @@ Game::game_update() {
 void
 Game::game_draw() {
 	DataCenter *DC = DataCenter::get_instance();
-	OperationCenter *OC = OperationCenter::get_instance();
 	FontCenter *FC = FontCenter::get_instance();
 
 	// Flush the screen first.
 	al_clear_to_color(al_map_rgb(100, 100, 100));
 	if(state != STATE::END) {
 		// background
-		al_draw_bitmap(background, 0, 0, 0);
-		if(DC->game_field_length < DC->window_width)
-			al_draw_filled_rectangle(
-				DC->game_field_length, 0,
-				DC->window_width, DC->window_height,
-				al_map_rgb(100, 100, 100));
-		if(DC->game_field_length < DC->window_height)
-			al_draw_filled_rectangle(
-				0, DC->game_field_length,
-				DC->window_width, DC->window_height,
-				al_map_rgb(100, 100, 100));
-		// user interface
-		if(state != STATE::START) {
-			DC->level->draw();
-			ui->draw();
-			OC->draw();
-			panda.draw();
+		if(state == STATE::START){
+			//遊戲開始畫面
+			al_draw_bitmap(background,0,0,0);
+		}
+		else{
+			scrollingbackground.draw();
+			panda.draw(); //後繪製的物件會覆蓋先繪製的
 		}
 	}
 	switch(state) {
@@ -284,6 +276,7 @@ Game::game_draw() {
 }
 
 Game::~Game() {
+	panda.destroy();
 	if(display) al_destroy_display(display);
 	if(timer) al_destroy_timer(timer);
 	if(event_queue) al_destroy_event_queue(event_queue);

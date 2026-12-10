@@ -1,5 +1,6 @@
 #ifndef PANDA_H_INCLUDED
 #define PANDA_H_INCLUDED
+#include <allegro5/allegro.h>
 
 class Panda {
 private:
@@ -9,10 +10,17 @@ private:
 
     bool isJumping;
     bool isSliding;
+    
+    ALLEGRO_BITMAP* normalBitmap;
+    ALLEGRO_BITMAP* jumpBitmap;
+    ALLEGRO_BITMAP* slideBitmap;
 
 public:
     Panda();//初始化熊貓的位置及狀態
+    ~Panda();
 
+    void init();
+    void destroy();
     void jump();//讓熊貓開始跳躍
     void slide(bool sliding);//是否滑行
     void update();//更新位置、速度、狀態
