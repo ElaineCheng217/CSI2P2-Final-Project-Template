@@ -3,6 +3,8 @@
 
 #include <allegro5/allegro.h>
 #include "UI.h"
+#include "Menu.h"
+#include "About.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -24,10 +26,11 @@ private:
 	 * @see Game::game_update()
 	 */
 	enum class STATE {
-		START, // -> LEVEL
-		LEVEL, // -> PAUSE, END
-		PAUSE, // -> LEVEL
-		END
+		MENU,  // 主選單 
+		ABOUT, // 說明頁 
+		LEVEL, // 遊戲中 
+		PAUSE, // 暫停   
+		END    // 結束   Elaine
 	};
 	STATE state;
 	ALLEGRO_EVENT event;
@@ -38,6 +41,8 @@ private:
 	ALLEGRO_TIMER *timer;
 	ALLEGRO_EVENT_QUEUE *event_queue;
 	UI *ui;
+	Menu *menu;
+	AboutPage *about;
 };
 
 #endif

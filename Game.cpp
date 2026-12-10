@@ -142,8 +142,12 @@ Game::game_init() {
 
 	// game start
 	background = IC->get(background_img_path);
-	debug_log("Game state: change to START\n");
-	state = STATE::START;
+	debug_log("Game state: change to MENU\n");
+	menu = new Menu();
+	menu->init();//Elaine
+	about = new AboutPage();//Elaine
+	about->init();//Elaine
+	state = STATE::MENU; //Elaine
 	al_start_timer(timer);
 }
 
@@ -154,49 +158,50 @@ Game::game_init() {
  * @see Game::STATE
  */
 bool
-Game::game_update() {
+Game::game_update() { //Elaine
 	DataCenter *DC = DataCenter::get_instance();
-	OperationCenter *OC = OperationCenter::get_instance();
 	SoundCenter *SC = SoundCenter::get_instance();
 	static ALLEGRO_SAMPLE_INSTANCE *background = nullptr;
 
-	switch(state) {
-		case STATE::START: {
-			static bool is_played = false;
-			static ALLEGRO_SAMPLE_INSTANCE *instance = nullptr;
-			if(!is_played) {
-				instance = SC->play(game_start_sound_path, ALLEGRO_PLAYMODE_ONCE);
-				DC->level->load_level(1);
-				is_played = true;
-			}
+	// 背景音樂：第一次進來時開始循環播放
+	if(background == nullptr) {
+		background = SC->play(background_sound_path, ALLEGRO_PLAYMODE_LOOP);
+	}
 
-			if(!SC->is_playing(instance)) {
+	switch(state) {
+		case STATE::MENU: {
+			Menu::Choice choice = menu->update();
+			if(choice == Menu::Choice::START) {
 				debug_log("<Game> state: change to LEVEL\n");
 				state = STATE::LEVEL;
+			} else if(choice == Menu::Choice::ABOUT) {
+				debug_log("<Game> state: change to ABOUT\n");
+				state = STATE::ABOUT;
+			} else if(choice == Menu::Choice::EXIT) {
+				return false;   
 			}
 			break;
-		} case STATE::LEVEL: {
-			static bool BGM_played = false;
-			if(!BGM_played) {
-				background = SC->play(background_sound_path, ALLEGRO_PLAYMODE_LOOP);
-				BGM_played = true;
+		} case STATE::ABOUT: {
+			if(about->update()) {
+				debug_log("<Game> state: change to MENU\n");
+				state = STATE::MENU;
 			}
-
+			break;
+		}case STATE::LEVEL: {
+			// 按下P -> 暫停
 			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
 				SC->toggle_playing(background);
 				debug_log("<Game> state: change to PAUSE\n");
 				state = STATE::PAUSE;
 			}
-			if(DC->level->remain_monsters() == 0 && DC->monsters.size() == 0) {
-				debug_log("<Game> state: change to END\n");
-				state = STATE::END;
-			}
-			if(DC->player->HP == 0) {
-				debug_log("<Game> state: change to END\n");
-				state = STATE::END;
+			// 按ESC -> 回主選單
+			if(DC->key_state[ALLEGRO_KEY_ESCAPE] && !DC->prev_key_state[ALLEGRO_KEY_ESCAPE]) {
+				debug_log("<Game> state: change to MENU\n");
+				state = STATE::MENU;
 			}
 			break;
 		} case STATE::PAUSE: {
+			// 再按一次P -> 繼續
 			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
 				SC->toggle_playing(background);
 				debug_log("<Game> state: change to LEVEL\n");
@@ -204,20 +209,11 @@ Game::game_update() {
 			}
 			break;
 		} case STATE::END: {
-			return false;
+			break;
 		}
 	}
-	// If the game is not paused, we should progress update.
-	if(state != STATE::PAUSE) {
-		DC->player->update();
-		SC->update();
-		ui->update();
-		if(state != STATE::START) {
-			DC->level->update();
-			OC->update();
-		}
-	}
-	// game_update is finished. The states of current frame will be previous states of the next frame.
+	SC->update();
+
 	memcpy(DC->prev_key_state, DC->key_state, sizeof(DC->key_state));
 	memcpy(DC->prev_mouse_state, DC->mouse_state, sizeof(DC->mouse_state));
 	return true;
@@ -229,44 +225,32 @@ Game::game_update() {
 void
 Game::game_draw() {
 	DataCenter *DC = DataCenter::get_instance();
-	OperationCenter *OC = OperationCenter::get_instance();
 	FontCenter *FC = FontCenter::get_instance();
 
-	// Flush the screen first.
 	al_clear_to_color(al_map_rgb(100, 100, 100));
-	if(state != STATE::END) {
-		// background
-		al_draw_bitmap(background, 0, 0, 0);
-		if(DC->game_field_length < DC->window_width)
-			al_draw_filled_rectangle(
-				DC->game_field_length, 0,
-				DC->window_width, DC->window_height,
-				al_map_rgb(100, 100, 100));
-		if(DC->game_field_length < DC->window_height)
-			al_draw_filled_rectangle(
-				0, DC->game_field_length,
-				DC->window_width, DC->window_height,
-				al_map_rgb(100, 100, 100));
-		// user interface
-		if(state != STATE::START) {
-			DC->level->draw();
-			ui->draw();
-			OC->draw();
-		}
-	}
+
 	switch(state) {
-		case STATE::START: {
+		case STATE::MENU: {
+			menu->draw();
+			break;
+		}
+		case STATE::ABOUT: {
+			menu->draw();  
+			about->draw(); 
+			break;
 		} case STATE::LEVEL: {
+			al_clear_to_color(al_map_rgb(150, 210, 250)); 
+			al_draw_text(FC->caviar_dreams[FontSize::MEDIUM], al_map_rgb(0, 0, 0),
+				DC->window_width / 2., 280, ALLEGRO_ALIGN_CENTRE, "LEVEL: the street comes later");
 			break;
 		} case STATE::PAUSE: {
-			// game layout cover
+			al_clear_to_color(al_map_rgb(150, 210, 250));
 			al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(50, 50, 50, 64));
-			al_draw_text(
-				FC->caviar_dreams[FontSize::LARGE], al_map_rgb(255, 255, 255),
-				DC->window_width/2., DC->window_height/2.,
-				ALLEGRO_ALIGN_CENTRE, "GAME PAUSED");
+			al_draw_text(FC->caviar_dreams[FontSize::LARGE], al_map_rgb(255, 255, 255),
+				DC->window_width / 2., 280, ALLEGRO_ALIGN_CENTRE, "GAME PAUSED");
 			break;
 		} case STATE::END: {
+			break;
 		}
 	}
 	al_flip_display();
@@ -276,4 +260,6 @@ Game::~Game() {
 	if(display) al_destroy_display(display);
 	if(timer) al_destroy_timer(timer);
 	if(event_queue) al_destroy_event_queue(event_queue);
+	delete menu;
+	delete about;
 }
