@@ -65,6 +65,10 @@ public:
 	 * @see Game::game_update()
 	 */
 	bool prev_mouse_state[ALLEGRO_MOUSE_MAX_EXTRA_AXES];
+		/**
+	 * @brief 這一幀滑鼠滾輪滾了幾格：往上滾是正的，往下滾是負的，沒滾是 0。
+	 */
+	int mouse_wheel;
 public:
 	/**
 	 * @brief Stores the basic information that a player should have.

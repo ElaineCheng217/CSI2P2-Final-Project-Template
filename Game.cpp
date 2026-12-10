@@ -54,6 +54,7 @@ Game::execute() {
 			} case ALLEGRO_EVENT_MOUSE_AXES: {
 				DC->mouse.x = event.mouse.x;
 				DC->mouse.y = event.mouse.y;
+				DC->mouse_wheel += event.mouse.dz;  // 滾輪滾了幾格
 				break;
 			} case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN: {
 				DC->mouse_state[event.mouse.button] = true;
@@ -225,6 +226,7 @@ Game::game_update() { //Elaine
 
 	memcpy(DC->prev_key_state, DC->key_state, sizeof(DC->key_state));
 	memcpy(DC->prev_mouse_state, DC->mouse_state, sizeof(DC->mouse_state));
+	DC->mouse_wheel = 0;
 	return true;
 }
 

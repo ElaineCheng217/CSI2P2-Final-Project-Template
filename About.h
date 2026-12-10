@@ -12,8 +12,11 @@ public:
 private:
 	bool mouse_in_panel() const;
 	double draw_key(const char *key, double x, double y);
+	double draw_content(double y);   
 private:
-	Button back_btn;
+	double scroll = 0;       
+	double content_h = 0;   
+	Button close_btn;
 };
 
 #endif
