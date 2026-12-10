@@ -44,6 +44,9 @@ Game::execute() {
 				break;
 			} case ALLEGRO_EVENT_KEY_DOWN: {
 				DC->key_state[event.keyboard.keycode] = true;
+				if(state == STATE::LEVEL && event.keyboard.keycode == ALLEGRO_KEY_UP) {
+					panda.jump();
+				}
 				break;
 			} case ALLEGRO_EVENT_KEY_UP: {
 				DC->key_state[event.keyboard.keycode] = false;
@@ -147,6 +150,8 @@ Game::game_init() {
 	menu->init();//Elaine
 	about = new AboutPage();//Elaine
 	about->init();//Elaine
+	scrollingbackground.init(DC->window_width, DC->window_height);  
+	panda.init();                                                 
 	state = STATE::MENU; //Elaine
 	al_start_timer(timer);
 }
@@ -188,6 +193,10 @@ Game::game_update() { //Elaine
 			}
 			break;
 		}case STATE::LEVEL: {
+			panda.slide(DC->key_state[ALLEGRO_KEY_DOWN]);
+			panda.update();
+			scrollingbackground.update();
+
 			// 按下P -> 暫停
 			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
 				SC->toggle_playing(background);
@@ -235,16 +244,16 @@ Game::game_draw() {
 			break;
 		}
 		case STATE::ABOUT: {
-			menu->draw();  
-			about->draw(); 
+			menu->draw();    // 先畫主選單當背景
+			about->draw();   // 再把彈出視窗蓋在上面
 			break;
 		} case STATE::LEVEL: {
-			al_clear_to_color(al_map_rgb(150, 210, 250)); 
-			al_draw_text(FC->caviar_dreams[FontSize::MEDIUM], al_map_rgb(0, 0, 0),
-				DC->window_width / 2., 280, ALLEGRO_ALIGN_CENTRE, "LEVEL: the street comes later");
+			scrollingbackground.draw(); 
+			panda.draw();                
 			break;
 		} case STATE::PAUSE: {
-			al_clear_to_color(al_map_rgb(150, 210, 250));
+			scrollingbackground.draw();
+			panda.draw();
 			al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(50, 50, 50, 64));
 			al_draw_text(FC->caviar_dreams[FontSize::LARGE], al_map_rgb(255, 255, 255),
 				DC->window_width / 2., 280, ALLEGRO_ALIGN_CENTRE, "GAME PAUSED");
@@ -257,6 +266,7 @@ Game::game_draw() {
 }
 
 Game::~Game() {
+	panda.destroy();  
 	if(display) al_destroy_display(display);
 	if(timer) al_destroy_timer(timer);
 	if(event_queue) al_destroy_event_queue(event_queue);

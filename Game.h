@@ -5,6 +5,8 @@
 #include "UI.h"
 #include "Menu.h"
 #include "About.h"
+#include "Panda.h"
+#include "background.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -25,13 +27,15 @@ private:
 	 * @brief States of the game process in game_update.
 	 * @see Game::game_update()
 	 */
+	/*-----Pandash start-----*/
 	enum class STATE {
-		MENU,  // 主選單 
-		ABOUT, // 說明頁 
-		LEVEL, // 遊戲中 
-		PAUSE, // 暫停   
-		END    // 結束   Elaine
+		MENU,  // 主選單 -> LEVEL, ABOUT, (EXIT 關遊戲)
+		ABOUT, // 說明頁 -> MENU
+		LEVEL, // 遊戲中 -> PAUSE, END
+		PAUSE, // 暫停   -> LEVEL
+		END    // 結束   -> MENU（正式結束畫面 12/11 做）
 	};
+	/*-----Pandash end-----*/
 	STATE state;
 	ALLEGRO_EVENT event;
 	ALLEGRO_BITMAP *game_icon;
@@ -41,8 +45,12 @@ private:
 	ALLEGRO_TIMER *timer;
 	ALLEGRO_EVENT_QUEUE *event_queue;
 	UI *ui;
+	/*-----Pandash start-----*/
 	Menu *menu;
 	AboutPage *about;
+	Panda panda;                     
+	Background scrollingbackground;  
+	/*-----Pandash end-----*/
 };
 
 #endif
