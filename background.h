@@ -19,6 +19,7 @@ public:
     void init(float screenWidth, float screenHeight);
     void update();
     void draw();
+    float get_speed() const { return speed; }  // 每一幀往左移幾像素（障礙物要用）
 };
 
 #endif

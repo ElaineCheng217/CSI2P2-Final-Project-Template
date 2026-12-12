@@ -9,6 +9,7 @@
 #include "background.h"
 #include "Fuel.h"
 #include "FuelPickup.h"
+#include "ObstacleManager.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -54,6 +55,7 @@ private:
 	Background scrollingbackground;  
 	Fuel fuel;
 	FuelPickup fuelPickup;
+	ObstacleManager obstacles;
 	/*-----Pandash end-----*/
 };
 

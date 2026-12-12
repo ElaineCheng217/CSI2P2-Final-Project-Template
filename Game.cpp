@@ -188,6 +188,7 @@ Game::game_update() { //Elaine
 				debug_log("<Game> state: change to LEVEL\n");
 				fuel.reset();
 				fuelPickup.reset();
+				obstacles.reset();
 				state = STATE::LEVEL;
 			} else if(choice == Menu::Choice::ABOUT) {
 				debug_log("<Game> state: change to ABOUT\n");
@@ -212,10 +213,21 @@ Game::game_update() { //Elaine
 				fuel.refill(15.0f);
 				fuelPickup.collect();
 			}
+			//障礙物移動 + 檢查有沒有撞到熊貓，撞到就扣油
+			Rectangle panda_box(panda.getLeft(), panda.getTop(), panda.getRight(), panda.getBottom());
+			int damage = obstacles.update(scrollingbackground.get_speed(), panda_box);
+			if(damage > 0) {
+				fuel.refill(-damage);   // refill負的 = 扣油
+				debug_log("<Game> hit! fuel -%d\n", damage);
+			}
+			// 按H顯示/隱藏碰撞框（測試用）
+			if(DC->key_state[ALLEGRO_KEY_H] && !DC->prev_key_state[ALLEGRO_KEY_H]) {
+				obstacles.toggle_hitbox();
+			}
 			if(fuel.isEmpty()){
 				return false;
 			}
-			// 按下P -> 暫停
+			// 按下P->暫停
 			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
 				SC->toggle_playing(background);
 				debug_log("<Game> state: change to PAUSE\n");
@@ -269,12 +281,14 @@ Game::game_draw() {
 		} case STATE::LEVEL: {
 			scrollingbackground.draw(); 
 			fuelPickup.draw();
+			obstacles.draw(); 
 			panda.draw();
 			fuel.draw();                
 			break;
 		} case STATE::PAUSE: {
 			scrollingbackground.draw();
 			fuelPickup.draw();
+			obstacles.draw();
 			panda.draw();
 			fuel.draw();
 			al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(50, 50, 50, 64));
