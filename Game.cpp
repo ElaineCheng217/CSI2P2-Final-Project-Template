@@ -226,7 +226,7 @@ Game::game_update() { //Elaine
 
 	memcpy(DC->prev_key_state, DC->key_state, sizeof(DC->key_state));
 	memcpy(DC->prev_mouse_state, DC->mouse_state, sizeof(DC->mouse_state));
-	DC->mouse_wheel = 0;
+	DC->mouse_wheel = 0; // 每一幀結束時把mouse_wheel歸零
 	return true;
 }
 

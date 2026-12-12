@@ -43,8 +43,8 @@ AboutPage::update() {
 	using namespace AboutSetting;
 	DataCenter *DC = DataCenter::get_instance();
 
-	scroll -= DC->mouse_wheel * scroll_step;
-	double max_scroll = content_h - (view_bottom - view_top);
+	scroll -= DC->mouse_wheel * scroll_step;//往下滾是負數，所以減完scroll變大，內容就往上移
+	double max_scroll = content_h - (view_bottom - view_top);//max_scroll限制範圍，scroll最小是0，也就是最上面
 	if(max_scroll < 0) max_scroll = 0;
 	if(scroll > max_scroll) scroll = max_scroll;
 	if(scroll < 0) scroll = 0;
@@ -129,6 +129,7 @@ AboutPage::draw() {
 	al_draw_text(FC->caviar_dreams[FontSize::LARGE], al_map_rgb(60, 40, 20), cx, panel_y + 20, ALLEGRO_ALIGN_CENTRE, "ABOUT");
 	al_draw_line(left, panel_y + 72, right, panel_y + 72, al_map_rgb(200, 180, 150), 2);
 
+	//畫出捲動的內容，設定一個剪裁範圍
 	al_set_clipping_rectangle(panel_x, view_top, panel_w, view_bottom - view_top);
 	double start_y = view_top + 8 - scroll;          
 	double end_y = draw_content(start_y);
