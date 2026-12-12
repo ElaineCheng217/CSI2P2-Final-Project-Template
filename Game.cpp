@@ -14,6 +14,10 @@
 #include <allegro5/allegro_acodec.h>
 #include <vector>
 #include <cstring>
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+
 
 // fixed settings
 constexpr char game_icon_img_path[] = "./assets/image/game_icon.png";
@@ -152,7 +156,10 @@ Game::game_init() {
 	about = new AboutPage();//Elaine
 	about->init();//Elaine
 	scrollingbackground.init(DC->window_width, DC->window_height);  
-	panda.init();                                                 
+	panda.init();
+	std::srand(static_cast<unsigned int>(std::time(nullptr)));
+	fuelPickup.init();
+	fuelPickup.reset();                                                 
 	state = STATE::MENU; //Elaine
 	al_start_timer(timer);
 }
@@ -179,6 +186,8 @@ Game::game_update() { //Elaine
 			Menu::Choice choice = menu->update();
 			if(choice == Menu::Choice::START) {
 				debug_log("<Game> state: change to LEVEL\n");
+				fuel.reset();
+				fuelPickup.reset();
 				state = STATE::LEVEL;
 			} else if(choice == Menu::Choice::ABOUT) {
 				debug_log("<Game> state: change to ABOUT\n");
@@ -197,7 +206,15 @@ Game::game_update() { //Elaine
 			panda.slide(DC->key_state[ALLEGRO_KEY_DOWN]);
 			panda.update();
 			scrollingbackground.update();
-
+			fuel.update(1.0/DC->FPS); //FPS == 60 frames/sec (delta t = 1/60秒，一秒更新60次)
+			fuelPickup.update(1.0 / DC->FPS,DC->window_width);
+			if(fuelPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom())){
+				fuel.refill(15.0f);
+				fuelPickup.collect();
+			}
+			if(fuel.isEmpty()){
+				return false;
+			}
 			// 按下P -> 暫停
 			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
 				SC->toggle_playing(background);
@@ -251,11 +268,15 @@ Game::game_draw() {
 			break;
 		} case STATE::LEVEL: {
 			scrollingbackground.draw(); 
-			panda.draw();                
+			fuelPickup.draw();
+			panda.draw();
+			fuel.draw();                
 			break;
 		} case STATE::PAUSE: {
 			scrollingbackground.draw();
+			fuelPickup.draw();
 			panda.draw();
+			fuel.draw();
 			al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(50, 50, 50, 64));
 			al_draw_text(FC->caviar_dreams[FontSize::LARGE], al_map_rgb(255, 255, 255),
 				DC->window_width / 2., 280, ALLEGRO_ALIGN_CENTRE, "GAME PAUSED");

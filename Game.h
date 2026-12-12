@@ -7,6 +7,8 @@
 #include "About.h"
 #include "Panda.h"
 #include "background.h"
+#include "Fuel.h"
+#include "FuelPickup.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -50,6 +52,8 @@ private:
 	AboutPage *about;
 	Panda panda;                     
 	Background scrollingbackground;  
+	Fuel fuel;
+	FuelPickup fuelPickup;
 	/*-----Pandash end-----*/
 };
 
