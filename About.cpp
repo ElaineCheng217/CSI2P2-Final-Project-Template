@@ -104,7 +104,7 @@ AboutPage::draw_content(double y) {
 	y += 44;
 	double r;
 	r = draw_key("UP", left, y);     al_draw_text(mid, ink, r + 12, y + 4, ALLEGRO_ALIGN_LEFT, "Jump");
-	r = draw_key("P", col2, y);      al_draw_text(mid, ink, r + 12, y + 4, ALLEGRO_ALIGN_LEFT, "Pause");
+	r = draw_key("II", col2, y);     al_draw_text(mid, ink, r + 12, y + 4, ALLEGRO_ALIGN_LEFT, "Pause");
 	y += 50;
 	r = draw_key("DOWN", left, y);   al_draw_text(mid, ink, r + 12, y + 4, ALLEGRO_ALIGN_LEFT, "Slide");
 	r = draw_key("Mouse", col2, y);  al_draw_text(mid, ink, r + 12, y + 4, ALLEGRO_ALIGN_LEFT, "Use items");

@@ -21,6 +21,7 @@ public:
 
     void init();
     void destroy();
+    void reset();//回到地面、停止跳躍和滑行
     void jump();//讓熊貓開始跳躍
     void slide(bool sliding);//是否滑行
     void update();//更新位置、速度、狀態

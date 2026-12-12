@@ -10,6 +10,8 @@
 #include "Fuel.h"
 #include "FuelPickup.h"
 #include "ObstacleManager.h"
+#include "EndScreen.h"
+#include "PauseMenu.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -25,6 +27,8 @@ public:
 	void game_init();
 	bool game_update();
 	void game_draw();
+private:
+	void reset_level();
 private:
 	/**
 	 * @brief States of the game process in game_update.
@@ -56,6 +60,8 @@ private:
 	Fuel fuel;
 	FuelPickup fuelPickup;
 	ObstacleManager obstacles;
+	EndScreen endscreen;
+	PauseMenu pausemenu;
 	/*-----Pandash end-----*/
 };
 

@@ -152,15 +152,17 @@ Game::game_init() {
 	background = IC->get(background_img_path);
 	debug_log("Game state: change to MENU\n");
 	menu = new Menu();
-	menu->init();//Elaine
-	about = new AboutPage();//Elaine
-	about->init();//Elaine
+	menu->init();
+	about = new AboutPage();
+	about->init();
 	scrollingbackground.init(DC->window_width, DC->window_height);  
 	panda.init();
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 	fuelPickup.init();
-	fuelPickup.reset();                                                 
-	state = STATE::MENU; //Elaine
+	fuelPickup.reset();  
+	endscreen.init();    
+	pausemenu.init();             
+	state = STATE::MENU; 
 	al_start_timer(timer);
 }
 
@@ -171,7 +173,7 @@ Game::game_init() {
  * @see Game::STATE
  */
 bool
-Game::game_update() { //Elaine
+Game::game_update() { 
 	DataCenter *DC = DataCenter::get_instance();
 	SoundCenter *SC = SoundCenter::get_instance();
 	static ALLEGRO_SAMPLE_INSTANCE *background = nullptr;
@@ -186,9 +188,7 @@ Game::game_update() { //Elaine
 			Menu::Choice choice = menu->update();
 			if(choice == Menu::Choice::START) {
 				debug_log("<Game> state: change to LEVEL\n");
-				fuel.reset();
-				fuelPickup.reset();
-				obstacles.reset();
+				reset_level();
 				state = STATE::LEVEL;
 			} else if(choice == Menu::Choice::ABOUT) {
 				debug_log("<Game> state: change to ABOUT\n");
@@ -225,29 +225,48 @@ Game::game_update() { //Elaine
 				obstacles.toggle_hitbox();
 			}
 			if(fuel.isEmpty()){
-				return false;
+				endscreen.show(false);
+				debug_log("<Game> state: change to END\n");
+				state = STATE::END;
+				break;
 			}
-			// 按下P->暫停
-			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
-				SC->toggle_playing(background);
+			// 按右上角的暫停鍵（或 ESC）-> 暫停
+			bool esc = DC->key_state[ALLEGRO_KEY_ESCAPE] && !DC->prev_key_state[ALLEGRO_KEY_ESCAPE];
+			if(pausemenu.pause_clicked() || esc) {
+				SC->toggle_playing(background);   // 暫停音樂
 				debug_log("<Game> state: change to PAUSE\n");
 				state = STATE::PAUSE;
 			}
-			// 按ESC -> 回主選單
-			if(DC->key_state[ALLEGRO_KEY_ESCAPE] && !DC->prev_key_state[ALLEGRO_KEY_ESCAPE]) {
+			break;
+				} case STATE::PAUSE: {
+			// 暫停選單的三顆按鈕
+			PauseMenu::Choice choice = pausemenu.update();
+			if(choice != PauseMenu::Choice::NONE) {
+				SC->toggle_playing(background);  // 不管選哪個，都要讓音樂繼續播
+			}
+			if(choice == PauseMenu::Choice::RESUME) {
+				debug_log("<Game> state: change to LEVEL\n");
+				state = STATE::LEVEL;
+			} else if(choice == PauseMenu::Choice::RESTART) {
+				reset_level();
+				debug_log("<Game> state: change to LEVEL\n");
+				state = STATE::LEVEL;
+			} else if(choice == PauseMenu::Choice::MENU) {
 				debug_log("<Game> state: change to MENU\n");
 				state = STATE::MENU;
 			}
 			break;
-		} case STATE::PAUSE: {
-			// 再按一次P -> 繼續
-			if(DC->key_state[ALLEGRO_KEY_P] && !DC->prev_key_state[ALLEGRO_KEY_P]) {
-				SC->toggle_playing(background);
+		} case STATE::END: {
+		// 結束畫面的按鈕
+			EndScreen::Choice choice = endscreen.update();
+			if(choice == EndScreen::Choice::RESTART) {
+				reset_level();
 				debug_log("<Game> state: change to LEVEL\n");
 				state = STATE::LEVEL;
+			} else if(choice == EndScreen::Choice::MENU) {
+				debug_log("<Game> state: change to MENU\n");
+				state = STATE::MENU;
 			}
-			break;
-		} case STATE::END: {
 			break;
 		}
 	}
@@ -264,8 +283,6 @@ Game::game_update() { //Elaine
  */
 void
 Game::game_draw() {
-	DataCenter *DC = DataCenter::get_instance();
-	FontCenter *FC = FontCenter::get_instance();
 
 	al_clear_to_color(al_map_rgb(100, 100, 100));
 
@@ -283,7 +300,8 @@ Game::game_draw() {
 			fuelPickup.draw();
 			obstacles.draw(); 
 			panda.draw();
-			fuel.draw();                
+			fuel.draw(); 
+			pausemenu.draw_pause_button();    
 			break;
 		} case STATE::PAUSE: {
 			scrollingbackground.draw();
@@ -291,15 +309,23 @@ Game::game_draw() {
 			obstacles.draw();
 			panda.draw();
 			fuel.draw();
-			al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(50, 50, 50, 64));
-			al_draw_text(FC->caviar_dreams[FontSize::LARGE], al_map_rgb(255, 255, 255),
-				DC->window_width / 2., 280, ALLEGRO_ALIGN_CENTRE, "GAME PAUSED");
+			pausemenu.draw();
 			break;
 		} case STATE::END: {
+			endscreen.draw();
 			break;
 		}
 	}
 	al_flip_display();
+}
+
+// 重新開始一局，把所有東西都恢復成一開始的樣子
+void
+Game::reset_level() {
+	fuel.reset();
+	fuelPickup.reset();
+	obstacles.reset();
+	panda.reset();
 }
 
 Game::~Game() {

@@ -138,3 +138,12 @@ float Panda::getTop() const {
 float Panda::getBottom() const {
     return SCREEN_GROUND_Y - y+20.0f;
 }
+
+// 回到地面、停止跳躍和滑行（Restart用）
+void Panda::reset() {
+    x = 120.0f;
+    y = GROUND_Y;
+    velocityY = 0.0f;
+    isJumping = false;
+    isSliding = false;
+}
