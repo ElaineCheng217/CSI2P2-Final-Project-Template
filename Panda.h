@@ -25,6 +25,10 @@ public:
     void slide(bool sliding);//是否滑行
     void update();//更新位置、速度、狀態
     void draw();//把熊貓畫在遊戲視窗上
+    float getLeft() const;
+    float getRight() const;
+    float getTop() const;
+    float getBottom() const;
 };
 
 #endif

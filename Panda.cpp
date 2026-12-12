@@ -5,8 +5,8 @@
 
 // 遊戲世界的物理參數
 constexpr float GROUND_Y = 0.0f;
-constexpr float GRAVITY = -0.6f;
-constexpr float JUMP_SPEED = 15.0f; //向上跳的時候的初始速度
+constexpr float GRAVITY = -0.4f;
+constexpr float JUMP_SPEED = 12.5f; //向上跳的時候的初始速度
 
 // 地面在螢幕上的位置(用於畫面繪製)
 constexpr float SCREEN_GROUND_Y = 525.0f;
@@ -119,4 +119,22 @@ void Panda::draw() {
         width, height,
         0
     );
+}
+
+float Panda::getLeft() const {
+    return x+30.0f;
+}
+
+float Panda::getRight() const {
+    return x + 170.0f;
+}
+
+float Panda::getTop() const {
+    float height = isSliding ? 150.0f : 240.0f;
+
+    return SCREEN_GROUND_Y - y - height+20.0f;
+}
+
+float Panda::getBottom() const {
+    return SCREEN_GROUND_Y - y+20.0f;
 }
