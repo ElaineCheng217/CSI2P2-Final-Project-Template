@@ -7,7 +7,7 @@
 
 namespace ObstacleManagerSetting {
 	constexpr int first_delay = 90;    // 開始後1.5 秒(90幀)才出現第一個
-	constexpr int min_gap = 70;        // 兩個障礙物之間最少隔幾幀(1.2s)
+	constexpr int min_gap = 80;        // 兩個障礙物之間最少隔幾幀(1.2s)
 	constexpr int max_gap = 140;       // 最多隔幾幀(2.3s)
 	constexpr int popup_life = 45;     // 紅字顯示多久（0.75 秒）
 }
@@ -39,7 +39,7 @@ ObstacleManager::update(double scroll_speed, const Rectangle &panda_box) {
 	spawn_timer--; // 每一幀倒數1
 	if(spawn_timer <= 0) { // <=0就生一個新的障礙物
 		spawn();
-		spawn_timer = min_gap + rand() % (max_gap - min_gap + 1);// 重新隨機設定下一次要等幾幀(70~140)
+		spawn_timer = min_gap + rand() % (max_gap - min_gap + 1);// 重新隨機設定下一次要等幾幀(80~140)
 	}
 
 	// 每個障礙物往左移

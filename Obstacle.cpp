@@ -8,8 +8,8 @@ namespace ObstacleSetting {
 	constexpr char cone_img_path[] = "./assets/image/obstacle/cone.png";
 	constexpr char pigeon_gif_path[] = "./assets/image/obstacle/pigeon.gif";
 	constexpr double ground_y = 525;         // 地面的y（跟Panda.cpp的 SCREEN_GROUND_Y 一樣）
-	constexpr double cone_w = 60, cone_h = 55;
-	constexpr double pigeon_w = 70, pigeon_h = 70;
+	constexpr double cone_w = 72, cone_h = 66;
+	constexpr double pigeon_w = 75, pigeon_h = 75;
 	constexpr double pigeon_y = 320;         // 鴿子高度：站著會撞到、滑行剛好鑽過去
 	constexpr double pigeon_extra_speed = 2; // 鴿子自己也在飛，比地面再快一點
 	constexpr int cone_damage = 3;
