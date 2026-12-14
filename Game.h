@@ -12,6 +12,8 @@
 #include "ObstacleManager.h"
 #include "EndScreen.h"
 #include "PauseMenu.h"
+#include "SpecialEvent.h"
+#include "ItemPickup.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -62,6 +64,8 @@ private:
 	ObstacleManager obstacles;
 	EndScreen endscreen;
 	PauseMenu pausemenu;
+	SpecialEvent specialEvent;
+	ItemPickup itemPickup;
 	/*-----Pandash end-----*/
 };
 

@@ -48,7 +48,7 @@ Game::execute() {
 				break;
 			} case ALLEGRO_EVENT_KEY_DOWN: {
 				DC->key_state[event.keyboard.keycode] = true;
-				if(state == STATE::LEVEL && event.keyboard.keycode == ALLEGRO_KEY_UP) {
+				if(state == STATE::LEVEL && !specialEvent.isActive() && event.keyboard.keycode == ALLEGRO_KEY_UP) {
 					panda.jump();
 				}
 				break;
@@ -159,7 +159,9 @@ Game::game_init() {
 	panda.init();
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 	fuelPickup.init();
-	fuelPickup.reset();  
+	fuelPickup.reset();
+	specialEvent.init(); 
+	itemPickup.init(); 
 	endscreen.init();    
 	pausemenu.init();             
 	state = STATE::MENU; 
@@ -204,11 +206,25 @@ Game::game_update() {
 			}
 			break;
 		}case STATE::LEVEL: {
+			bool wasBlocked = specialEvent.isActive();
+			specialEvent.update(1.0 / DC->FPS,DC->window_width,scrollingbackground.get_speed());
+			bool blocked = wasBlocked || specialEvent.isActive();
+		if(!blocked){
 			panda.slide(DC->key_state[ALLEGRO_KEY_DOWN]);
+			
 			panda.update();
 			scrollingbackground.update();
-			fuel.update(1.0/DC->FPS); //FPS == 60 frames/sec (delta t = 1/60秒，一秒更新60次)
 			fuelPickup.update(1.0 / DC->FPS,DC->window_width);
+			itemPickup.update(1.0/DC->FPS,DC->window_width,scrollingbackground.get_speed());
+
+			ItemType collectedItem = itemPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom());
+
+if (collectedItem == ItemType::SHIELD) {
+    std::cout << "Collected shield!" << std::endl;
+}
+else if (collectedItem == ItemType::GLOVE) {
+    std::cout << "Collected boxing glove!" << std::endl;
+}
 			if(fuelPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom())){
 				fuel.refill(15.0f);
 				fuelPickup.collect();
@@ -220,6 +236,13 @@ Game::game_update() {
 				fuel.refill(-damage);   // refill負的 = 扣油
 				debug_log("<Game> hit! fuel -%d\n", damage);
 			}
+		}
+		else{
+			panda.slide(false);
+			panda.update();
+		}
+			fuel.update(1.0/DC->FPS); //FPS == 60 frames/sec (delta t = 1/60秒，一秒更新60次)
+
 			// 按H顯示/隱藏碰撞框（測試用）
 			if(DC->key_state[ALLEGRO_KEY_H] && !DC->prev_key_state[ALLEGRO_KEY_H]) {
 				obstacles.toggle_hitbox();
@@ -283,7 +306,7 @@ Game::game_update() {
  */
 void
 Game::game_draw() {
-
+	DataCenter* DC = DataCenter::get_instance();
 	al_clear_to_color(al_map_rgb(100, 100, 100));
 
 	switch(state) {
@@ -298,9 +321,12 @@ Game::game_draw() {
 		} case STATE::LEVEL: {
 			scrollingbackground.draw(); 
 			fuelPickup.draw();
+			itemPickup.draw();
 			obstacles.draw(); 
+			specialEvent.draw();  
 			panda.draw();
 			fuel.draw(); 
+			specialEvent.drawCountdown(DC->window_width);
 			pausemenu.draw_pause_button();    
 			break;
 		} case STATE::PAUSE: {
@@ -308,7 +334,9 @@ Game::game_draw() {
 			fuelPickup.draw();
 			obstacles.draw();
 			panda.draw();
+			specialEvent.draw();  
 			fuel.draw();
+			specialEvent.drawCountdown(DC->window_width);
 			pausemenu.draw();
 			break;
 		} case STATE::END: {
@@ -326,10 +354,14 @@ Game::reset_level() {
 	fuelPickup.reset();
 	obstacles.reset();
 	panda.reset();
+	specialEvent.reset();
+	itemPickup.reset();
 }
 
 Game::~Game() {
 	panda.destroy();  
+	specialEvent.destroy();
+	itemPickup.destroy();
 	if(display) al_destroy_display(display);
 	if(timer) al_destroy_timer(timer);
 	if(event_queue) al_destroy_event_queue(event_queue);
