@@ -162,6 +162,7 @@ Game::game_init() {
 	fuelPickup.reset();
 	specialEvent.init(); 
 	itemPickup.init(); 
+	backpack.init();   
 	endscreen.init();    
 	pausemenu.init();             
 	state = STATE::MENU; 
@@ -206,6 +207,15 @@ Game::game_update() {
 			}
 			break;
 		}case STATE::LEVEL: {
+			backpack.update(1.0 / DC->FPS, !specialEvent.isActive());
+			if(specialEvent.willReachPanda(scrollingbackground.get_speed())) {
+				ItemType need = (specialEvent.getType() == SpecialEventType::WIND) ? ItemType::SHIELD : ItemType::GLOVE;
+				if(backpack.get_using() == need) {
+					specialEvent.defeat();     
+				}
+				backpack.finish_using();        
+			}
+			panda.setHolding(backpack.get_using());   
 			bool wasBlocked = specialEvent.isActive();
 			specialEvent.update(1.0 / DC->FPS,DC->window_width,scrollingbackground.get_speed());
 			bool blocked = wasBlocked || specialEvent.isActive();
@@ -219,17 +229,13 @@ Game::game_update() {
 
 			ItemType collectedItem = itemPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom());
 
-if (collectedItem == ItemType::SHIELD) {
-    std::cout << "Collected shield!" << std::endl;
-}
-else if (collectedItem == ItemType::GLOVE) {
-    std::cout << "Collected boxing glove!" << std::endl;
-}
+			backpack.add(collectedItem);   // 撿到的道具放進背包
 			if(fuelPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom())){
 				fuel.refill(15.0f);
 				fuelPickup.collect();
 			}
 			//障礙物移動 + 檢查有沒有撞到熊貓，撞到就扣油
+			obstacles.set_spawning(!progress.near_end());//快到終點不再生新的
 			Rectangle panda_box(panda.getLeft(), panda.getTop(), panda.getRight(), panda.getBottom());
 			int damage = obstacles.update(scrollingbackground.get_speed(), panda_box);
 			if(damage > 0) {
@@ -243,6 +249,13 @@ else if (collectedItem == ItemType::GLOVE) {
 		}
 			fuel.update(1.0/DC->FPS); //FPS == 60 frames/sec (delta t = 1/60秒，一秒更新60次)
 
+			// 送餐進度，時間到就抵達 -> 成功畫面
+			if(progress.update(1.0 / DC->FPS, blocked)) {
+				endscreen.show(true);
+				debug_log("<Game> state: change to END (win)\n");
+				state = STATE::END;
+				break;
+			}
 			// 按H顯示/隱藏碰撞框（測試用）
 			if(DC->key_state[ALLEGRO_KEY_H] && !DC->prev_key_state[ALLEGRO_KEY_H]) {
 				obstacles.toggle_hitbox();
@@ -320,6 +333,7 @@ Game::game_draw() {
 			break;
 		} case STATE::LEVEL: {
 			scrollingbackground.draw(); 
+			progress.draw_house(scrollingbackground.get_speed(), panda.getRight()); 
 			fuelPickup.draw();
 			itemPickup.draw();
 			obstacles.draw(); 
@@ -327,16 +341,21 @@ Game::game_draw() {
 			panda.draw();
 			fuel.draw(); 
 			specialEvent.drawCountdown(DC->window_width);
+			progress.draw_bar();   
+			backpack.draw();       
 			pausemenu.draw_pause_button();    
 			break;
 		} case STATE::PAUSE: {
 			scrollingbackground.draw();
+			progress.draw_house(scrollingbackground.get_speed(), panda.getRight()); 
 			fuelPickup.draw();
 			obstacles.draw();
 			panda.draw();
 			specialEvent.draw();  
 			fuel.draw();
 			specialEvent.drawCountdown(DC->window_width);
+			progress.draw_bar();
+			backpack.draw();
 			pausemenu.draw();
 			break;
 		} case STATE::END: {
@@ -356,6 +375,8 @@ Game::reset_level() {
 	panda.reset();
 	specialEvent.reset();
 	itemPickup.reset();
+	backpack.reset(); 
+	progress.reset();  
 }
 
 Game::~Game() {

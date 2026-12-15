@@ -64,6 +64,10 @@ void SpecialEvent::reset() { //整局重新開始
     y = 0;
     width = 0;
     height = 0;
+    vx = vy = 0;
+    angle = 0;
+    defeatTime = 0;
+    hitX = hitY = 0;
 }
 
 //開始生成特殊關卡
@@ -129,6 +133,22 @@ void SpecialEvent::update(double deltaTime,
     // 只有正常前進時才累積路程時間
     travelTime += deltaTime;
 
+    //被擋掉了 -> 往右上方飛走（奧客還會轉圈），1.5 秒後消失
+    if (state == SpecialEventState::DEFEATED) {
+        x += vx;
+        y += vy;
+        vy += 0.6f;   // 重力：先往上飛，再掉下去
+        if (type == SpecialEventType::CUSTOMER) {
+            angle += 0.3f;
+        }
+        defeatTime += deltaTime;
+        if (defeatTime >= 1.5) {
+            type = SpecialEventType::NONE;
+            state = SpecialEventState::WAITING;
+        }
+        return;
+    }
+
     if (state == SpecialEventState::WAITING) {
 
         if (!windSpawned &&
@@ -173,6 +193,16 @@ void SpecialEvent::draw() const {
         return;
     }
 
+    // 羽侖：被擋掉時，邊飛邊轉，並在被打中的地方跳出字
+    if (state == SpecialEventState::DEFEATED) {
+        float bw = al_get_bitmap_width(bitmap);
+        float bh = al_get_bitmap_height(bitmap);
+        al_draw_scaled_rotated_bitmap(bitmap, bw / 2, bh / 2,
+            x + width / 2, y + height / 2,
+            width / bw, height / bh, angle, 0);
+        return;
+    }
+    
     al_draw_scaled_bitmap(
         bitmap,
         0, 0,
@@ -182,6 +212,27 @@ void SpecialEvent::draw() const {
         width, height,
         0
     );
+}
+
+bool SpecialEvent::willReachPanda(float scrollSpeed) const {
+    return state == SpecialEventState::APPROACHING && x - scrollSpeed <= BLOCK_X;
+}
+
+// 被正確的道具擋掉了
+void SpecialEvent::defeat() {
+    state = SpecialEventState::DEFEATED;
+    defeatTime = 0;
+    angle = 0;
+    hitX = x + width / 2;
+    hitY = y - 20;
+    if (type == SpecialEventType::CUSTOMER) {
+        vx = 10.0f;   // 奧客被打飛：往右上方飛很遠
+        vy = -16.0f;
+    }
+    else {
+        vx = 14.0f;  // 風被盾牌擋回去：往右邊吹走
+        vy = -4.0f;
+    }
 }
 
 bool SpecialEvent::isActive() const {

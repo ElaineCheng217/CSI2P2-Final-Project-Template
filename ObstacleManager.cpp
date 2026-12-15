@@ -16,6 +16,7 @@ void
 ObstacleManager::reset() {
 	obstacles.clear();
 	popups.clear();
+	spawning = true;
 	spawn_timer = ObstacleManagerSetting::first_delay;
 	srand(time(nullptr));   // 讓每一局的隨機順序都不一樣
 }
@@ -37,7 +38,7 @@ ObstacleManager::update(double scroll_speed, const Rectangle &panda_box) {
 
 	// 倒數，時間到就生一個新的，再隨機決定下一個要等多久
 	spawn_timer--; // 每一幀倒數1
-	if(spawn_timer <= 0) { // <=0就生一個新的障礙物
+	if(spawn_timer <= 0 && spawning) { // <=0就生一個新的障礙物
 		spawn();
 		spawn_timer = min_gap + rand() % (max_gap - min_gap + 1);// 重新隨機設定下一次要等幾幀(80~140)
 	}
