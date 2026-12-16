@@ -2,6 +2,7 @@
 #define GAME_H_INCLUDED
 
 #include <allegro5/allegro.h>
+#include <allegro5/allegro_audio.h>
 #include "UI.h"
 #include "Menu.h"
 #include "About.h"
@@ -71,6 +72,12 @@ private:
 	Backpack backpack;          
 	DeliveryProgress progress; 
 	/*-----Pandash end-----*/
+	/*-----Pandash Phase 5 start-----*/
+	ALLEGRO_SAMPLE_INSTANCE *bgm = nullptr;
+	const char *current_bgm_path = nullptr;
+
+	void update_bgm();
+	/*-----Pandash Phase 5 end-----*/
 };
 
 #endif

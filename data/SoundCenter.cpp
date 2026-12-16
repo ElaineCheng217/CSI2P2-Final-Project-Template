@@ -127,3 +127,34 @@ SoundCenter::toggle_playing(ALLEGRO_SAMPLE_INSTANCE *inst) {
 		al_set_sample_instance_position(inst, pos);
 	} else al_play_sample_instance(inst);
 }
+
+/*-----Pandash Phase 5 start-----*/
+void SoundCenter::stop(ALLEGRO_SAMPLE_INSTANCE *inst) {
+    if(inst == nullptr) return;
+
+    for(auto &[path, audio_pair] : samples) {
+        auto &[sample, insts] = audio_pair;
+
+        for(auto it = insts.begin(); it != insts.end(); ++it) {
+            if(*it == inst) {
+                al_stop_sample_instance(inst);
+                al_destroy_sample_instance(inst);
+                insts.erase(it);
+                return;
+            }
+        }
+    }
+}
+
+void SoundCenter::stop_all(const std::string &path) {
+    auto it = samples.find(path);
+
+    if(it == samples.end()) return;
+
+    auto &[sample, insts] = it->second;
+
+    while(!insts.empty()) {
+        stop(insts.back());
+    }
+}
+/*-----Pandash Phase 5 end-----*/

@@ -26,6 +26,10 @@ public:
 	ALLEGRO_SAMPLE_INSTANCE *play(const std::string &path, ALLEGRO_PLAYMODE mode);
 	bool is_playing(const ALLEGRO_SAMPLE_INSTANCE *const inst);
 	void toggle_playing(ALLEGRO_SAMPLE_INSTANCE *inst);
+	/*-----Pandash start-----*/
+	void stop(ALLEGRO_SAMPLE_INSTANCE *inst);
+	void stop_all(const std::string &path);
+	/*-----Pandash end-----*/
 private:
 	SoundCenter();
 	/**

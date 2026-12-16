@@ -23,8 +23,13 @@
 constexpr char game_icon_img_path[] = "./assets/image/game_icon.png";
 constexpr char game_start_sound_path[] = "./assets/sound/growl.wav";
 constexpr char background_img_path[] = "./assets/image/StartBackground.jpg";
-constexpr char background_sound_path[] = "./assets/sound/BackgroundMusic.ogg";
+/*-----Pandash Phase 5 start-----*/
+constexpr char menu_music_path[] = "./assets/sound/MenuMusic.ogg";
+constexpr char game_music_path[] = "./assets/sound/GameMusic.ogg";
+constexpr char gameover_music_path[] = "./assets/sound/GameOver.ogg";
 
+constexpr char success_music_path[] = "./assets/sound/Success.ogg";
+/*-----Pandash Phase 5 end-----*/
 /**
  * @brief Game entry.
  * @details The function processes all allegro events and update the event state to a generic data storage (i.e. DataCenter).
@@ -179,13 +184,7 @@ bool
 Game::game_update() { 
 	DataCenter *DC = DataCenter::get_instance();
 	SoundCenter *SC = SoundCenter::get_instance();
-	static ALLEGRO_SAMPLE_INSTANCE *background = nullptr;
-
-	// 背景音樂：第一次進來時開始循環播放
-	if(background == nullptr) {
-		background = SC->play(background_sound_path, ALLEGRO_PLAYMODE_LOOP);
-	}
-
+	const char *end_music_path = nullptr; //用來記錄this frame是成功or失敗
 	switch(state) {
 		case STATE::MENU: {
 			Menu::Choice choice = menu->update();
@@ -252,6 +251,7 @@ Game::game_update() {
 			// 送餐進度，時間到就抵達 -> 成功畫面
 			if(progress.update(1.0 / DC->FPS, blocked)) {
 				endscreen.show(true);
+				end_music_path = success_music_path; 
 				debug_log("<Game> state: change to END (win)\n");
 				state = STATE::END;
 				break;
@@ -262,6 +262,7 @@ Game::game_update() {
 			}
 			if(fuel.isEmpty()){
 				endscreen.show(false);
+				end_music_path = gameover_music_path;
 				debug_log("<Game> state: change to END\n");
 				state = STATE::END;
 				break;
@@ -269,7 +270,6 @@ Game::game_update() {
 			// 按右上角的暫停鍵（或 ESC）-> 暫停
 			bool esc = DC->key_state[ALLEGRO_KEY_ESCAPE] && !DC->prev_key_state[ALLEGRO_KEY_ESCAPE];
 			if(pausemenu.pause_clicked() || esc) {
-				SC->toggle_playing(background);   // 暫停音樂
 				debug_log("<Game> state: change to PAUSE\n");
 				state = STATE::PAUSE;
 			}
@@ -277,9 +277,6 @@ Game::game_update() {
 				} case STATE::PAUSE: {
 			// 暫停選單的三顆按鈕
 			PauseMenu::Choice choice = pausemenu.update();
-			if(choice != PauseMenu::Choice::NONE) {
-				SC->toggle_playing(background);  // 不管選哪個，都要讓音樂繼續播
-			}
 			if(choice == PauseMenu::Choice::RESUME) {
 				debug_log("<Game> state: change to LEVEL\n");
 				state = STATE::LEVEL;
@@ -303,8 +300,16 @@ Game::game_update() {
 				debug_log("<Game> state: change to MENU\n");
 				state = STATE::MENU;
 			}
+			if(state != STATE::END) { //為了避免成功或失敗的音效重疊到新開始得遊戲
+    			SC->stop_all(gameover_music_path);
+    			SC->stop_all(success_music_path);
+			}
 			break;
 		}
+	}
+	update_bgm();
+	if(end_music_path != nullptr) {
+    	SC->play(end_music_path, ALLEGRO_PLAYMODE_ONCE);
 	}
 	SC->update();
 
@@ -379,7 +384,63 @@ Game::reset_level() {
 	progress.reset();  
 }
 
+/*-----Pandash Phase 5 start-----*/
+void Game::update_bgm() {
+    SoundCenter *SC = SoundCenter::get_instance();
+
+    const char *desired_path = nullptr;
+
+    switch(state) {
+        case STATE::MENU:
+        case STATE::ABOUT:
+            desired_path = menu_music_path;
+            break;
+
+        case STATE::LEVEL:
+        case STATE::PAUSE:
+            desired_path = game_music_path;
+            break;
+
+        case STATE::END:
+            desired_path = nullptr;
+            break;
+    }
+
+    // 如果要播放的音樂改變，就切換音樂
+    if(current_bgm_path != desired_path) {
+        SC->stop(bgm);
+        bgm = nullptr;
+
+        current_bgm_path = desired_path;
+
+        if(desired_path != nullptr) {
+            bgm = SC->play(
+                desired_path,
+                ALLEGRO_PLAYMODE_LOOP
+            );
+        }
+    }
+
+    // 處理暫停與恢復
+    if(bgm != nullptr) {
+        if(state == STATE::PAUSE &&
+           SC->is_playing(bgm)) {
+            SC->toggle_playing(bgm);
+        }
+        else if(state != STATE::PAUSE &&
+                !SC->is_playing(bgm)) {
+            SC->toggle_playing(bgm);
+        }
+    }
+}
+/*-----Pandash Phase 5 end-----*/
+
+
 Game::~Game() {
+	if(bgm != nullptr) {
+    	SoundCenter::get_instance()->stop(bgm);
+    	bgm = nullptr;
+	}
 	panda.destroy();  
 	specialEvent.destroy();
 	itemPickup.destroy();
