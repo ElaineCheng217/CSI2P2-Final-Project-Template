@@ -296,3 +296,7 @@ void SpecialEvent::drawCountdown(float screenWidth) const {
         static_cast<int>(std::ceil(remainingTime))
     );
 }
+
+SpecialEventState SpecialEvent::getState() const {
+    return state;
+}

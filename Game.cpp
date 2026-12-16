@@ -27,8 +27,9 @@ constexpr char background_img_path[] = "./assets/image/StartBackground.jpg";
 constexpr char menu_music_path[] = "./assets/sound/MenuMusic.ogg";
 constexpr char game_music_path[] = "./assets/sound/GameMusic.ogg";
 constexpr char gameover_music_path[] = "./assets/sound/GameOver.ogg";
-
 constexpr char success_music_path[] = "./assets/sound/Success.ogg";
+constexpr char fuel_pickup_sound_path[] = "./assets/sound/FuelPickup.ogg";
+constexpr char countdown_sound_path[] = "./assets/sound/Countdown.ogg";
 /*-----Pandash Phase 5 end-----*/
 /**
  * @brief Game entry.
@@ -229,9 +230,16 @@ Game::game_update() {
 			ItemType collectedItem = itemPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom());
 
 			backpack.add(collectedItem);   // 撿到的道具放進背包
+
+			if(collectedItem == ItemType::GLOVE || collectedItem == ItemType::SHIELD) {
+				SC->play(fuel_pickup_sound_path, ALLEGRO_PLAYMODE_ONCE);
+				}
 			if(fuelPickup.checkCollision(panda.getLeft(),panda.getRight(),panda.getTop(),panda.getBottom())){
 				fuel.refill(15.0f);
+				SC->play(fuel_pickup_sound_path, ALLEGRO_PLAYMODE_ONCE);
+
 				fuelPickup.collect();
+
 			}
 			//障礙物移動 + 檢查有沒有撞到熊貓，撞到就扣油
 			obstacles.set_spawning(!progress.near_end());//快到終點不再生新的
@@ -308,6 +316,7 @@ Game::game_update() {
 		}
 	}
 	update_bgm();
+	update_countdown_audio();
 	if(end_music_path != nullptr) {
     	SC->play(end_music_path, ALLEGRO_PLAYMODE_ONCE);
 	}
@@ -374,6 +383,7 @@ Game::game_draw() {
 // 重新開始一局，把所有東西都恢復成一開始的樣子
 void
 Game::reset_level() {
+	stop_countdown_audio();
 	fuel.reset();
 	fuelPickup.reset();
 	obstacles.reset();
@@ -433,6 +443,56 @@ void Game::update_bgm() {
         }
     }
 }
+
+void Game::stop_countdown_audio() {
+    SoundCenter *SC = SoundCenter::get_instance();
+
+    if(countdown_sound != nullptr) {
+        SC->stop(countdown_sound);
+        countdown_sound = nullptr;
+    }
+}
+
+void Game::update_countdown_audio() {
+    SoundCenter *SC = SoundCenter::get_instance();
+
+    // 暫停遊戲時暫停音效
+    if(state == STATE::PAUSE) {
+        if(countdown_sound != nullptr &&
+           SC->is_playing(countdown_sound)) {
+
+            SC->toggle_playing(countdown_sound);
+        }
+        return;
+    }
+
+    // 不在遊戲關卡中，停止音效
+    if(state != STATE::LEVEL) {
+        stop_countdown_audio();
+        return;
+    }
+
+    SpecialEventState event_state = specialEvent.getState();
+
+    // 特殊事件靠近或阻擋熊貓時，持續播放音效
+    if(event_state == SpecialEventState::APPROACHING ||
+       event_state == SpecialEventState::BLOCKING) {
+
+        if(countdown_sound == nullptr) {
+            countdown_sound = SC->play(
+                countdown_sound_path,
+                ALLEGRO_PLAYMODE_LOOP
+            );
+        }
+        else if(!SC->is_playing(countdown_sound)) {
+            SC->toggle_playing(countdown_sound);
+        }
+    }
+    else {
+        // 特殊事件結束或被擊退
+        stop_countdown_audio();
+    }
+}
 /*-----Pandash Phase 5 end-----*/
 
 
@@ -441,6 +501,7 @@ Game::~Game() {
     	SoundCenter::get_instance()->stop(bgm);
     	bgm = nullptr;
 	}
+	stop_countdown_audio();
 	panda.destroy();  
 	specialEvent.destroy();
 	itemPickup.destroy();

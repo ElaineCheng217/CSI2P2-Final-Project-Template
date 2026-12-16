@@ -76,6 +76,9 @@ private:
 	ALLEGRO_SAMPLE_INSTANCE *bgm = nullptr;
 	const char *current_bgm_path = nullptr;
 
+	ALLEGRO_SAMPLE_INSTANCE *countdown_sound = nullptr;
+	void update_countdown_audio();
+	void stop_countdown_audio();
 	void update_bgm();
 	/*-----Pandash Phase 5 end-----*/
 };

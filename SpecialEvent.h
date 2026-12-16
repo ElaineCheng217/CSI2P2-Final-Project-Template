@@ -63,6 +63,7 @@ public:
     void defeat();                                
     double getRemainingTime() const;
     SpecialEventType getType() const;
+    SpecialEventState getState() const;
 };
 
 #endif
