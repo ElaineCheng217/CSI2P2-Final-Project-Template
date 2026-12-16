@@ -23,6 +23,7 @@ public:
 	// 每一幀呼叫。回傳這一幀熊貓撞到障礙物、總共要扣幾格油（沒撞到就是0）
 	int update(double scroll_speed, const Rectangle &panda_box);
 	void draw() const;
+	void set_spawning(bool on) { spawning = on; }   // 要不要繼續生新的障礙物（快到終點時關掉）
 	void toggle_hitbox() { show_hitbox = !show_hitbox; }   // 按H顯示/隱藏碰撞框（測試用）
 private:
 	void spawn();   // 在畫面右邊生出一個新的障礙物
@@ -31,6 +32,7 @@ private:
 	std::vector<DamagePopup> popups;   // 畫面上的紅字
 	int spawn_timer = 0;        // 倒數幾幀後生下一個
 	bool show_hitbox = false;
+	bool spawning = true;
 	Rectangle last_panda_box;   // 記住熊貓的碰撞框，畫碰撞框時用
 };
 

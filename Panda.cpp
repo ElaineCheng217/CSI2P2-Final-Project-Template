@@ -23,12 +23,17 @@ Panda::Panda() {
     normalBitmap = NULL;
     jumpBitmap = NULL;
     slideBitmap = NULL;
+    shieldBitmap = NULL;
+    gloveBitmap = NULL;
+    holding = ItemType::NONE;
 }
 
 void Panda::init() {
     normalBitmap = al_load_bitmap("assets/image/normal_panda.png");
     jumpBitmap = al_load_bitmap("assets/image/jumping_panda.png");
     slideBitmap = al_load_bitmap("assets/image/sliding_panda.png");
+    shieldBitmap = al_load_bitmap("assets/image/panda_shield.png");   
+    gloveBitmap = al_load_bitmap("assets/image/panda_glove.png");   
 
     if (!normalBitmap || !jumpBitmap || !slideBitmap) {
         std::cerr << "Failed to load panda images!"<< std::endl;
@@ -49,6 +54,16 @@ void Panda::destroy() {
     if (slideBitmap) {
         al_destroy_bitmap(slideBitmap);
         slideBitmap = NULL;
+    }
+        
+    if (shieldBitmap) {
+        al_destroy_bitmap(shieldBitmap);
+        shieldBitmap = NULL;
+    }
+
+    if (gloveBitmap) {
+        al_destroy_bitmap(gloveBitmap);
+        gloveBitmap = NULL;
     }
 }
 
@@ -96,6 +111,14 @@ void Panda::draw() {
     }
     else if (isSliding) {
         currentBitmap = slideBitmap;
+    }
+    
+    // 手上拿著道具時（沒在滑行），換成拿道具的圖
+    if (!isSliding && holding == ItemType::SHIELD && shieldBitmap) {
+        currentBitmap = shieldBitmap;
+    }
+    else if (!isSliding && holding == ItemType::GLOVE && gloveBitmap) {
+        currentBitmap = gloveBitmap;
     }
 
     if (currentBitmap == nullptr) {
@@ -146,4 +169,10 @@ void Panda::reset() {
     velocityY = 0.0f;
     isJumping = false;
     isSliding = false;
+    holding = ItemType::NONE;
+}
+
+// 手上拿著什麼道具
+void Panda::setHolding(ItemType item) {
+    holding = item;
 }

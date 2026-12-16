@@ -1,6 +1,7 @@
 #ifndef PANDA_H_INCLUDED
 #define PANDA_H_INCLUDED
 #include <allegro5/allegro.h>
+#include "ItemPickup.h"
 
 class Panda {
 private:
@@ -14,6 +15,9 @@ private:
     ALLEGRO_BITMAP* normalBitmap;
     ALLEGRO_BITMAP* jumpBitmap;
     ALLEGRO_BITMAP* slideBitmap;
+    ALLEGRO_BITMAP* shieldBitmap;   
+    ALLEGRO_BITMAP* gloveBitmap;    
+    ItemType holding;              
 
 public:
     Panda();//初始化熊貓的位置及狀態
@@ -21,6 +25,7 @@ public:
 
     void init();
     void destroy();
+    void setHolding(ItemType item);
     void reset();//回到地面、停止跳躍和滑行
     void jump();//讓熊貓開始跳躍
     void slide(bool sliding);//是否滑行

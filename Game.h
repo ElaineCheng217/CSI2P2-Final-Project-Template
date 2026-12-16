@@ -14,6 +14,8 @@
 #include "PauseMenu.h"
 #include "SpecialEvent.h"
 #include "ItemPickup.h"
+#include "Backpack.h"
+#include "DeliveryProgress.h"
 
 /**
  * @brief Main class that runs the whole game.
@@ -66,6 +68,8 @@ private:
 	PauseMenu pausemenu;
 	SpecialEvent specialEvent;
 	ItemPickup itemPickup;
+	Backpack backpack;          
+	DeliveryProgress progress; 
 	/*-----Pandash end-----*/
 };
 
