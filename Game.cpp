@@ -4,6 +4,7 @@
 #include "data/OperationCenter.h"
 #include "data/SoundCenter.h"
 #include "data/ImageCenter.h"
+#include "data/GIFCenter.h"
 #include "data/FontCenter.h"
 #include "Player.h"
 #include "Level.h"
@@ -17,6 +18,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+
 
 
 // fixed settings
@@ -169,10 +171,14 @@ Game::game_init() {
 	specialEvent.init(); 
 	itemPickup.init(); 
 	backpack.init();   
-	endscreen.init();    
-	pausemenu.init();             
-	state = STATE::MENU; 
-	al_start_timer(timer);
+	endscreen.init();
+	pausemenu.init();
+
+// Preload obstacle assets
+IC->get("./assets/image/obstacle/cone.png");
+GIFCenter::get_instance()->get("./assets/image/obstacle/pigeon.gif");
+state = STATE::MENU;
+al_start_timer(timer);
 }
 
 /**
