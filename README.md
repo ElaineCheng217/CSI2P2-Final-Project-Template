@@ -33,7 +33,7 @@ and `allegro` folders beside the project folder:
 ```
 MinGW/
 allegro/
-CSI2P2-Final-Project-Template/   <- this project
+group_30_final_project/   <- this project
 ```
 
 With this layout, no other installation is needed.
