@@ -3,7 +3,6 @@
 
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_audio.h>
-#include "UI.h"
 #include "Menu.h"
 #include "About.h"
 #include "Panda.h"
@@ -51,12 +50,10 @@ private:
 	STATE state;
 	ALLEGRO_EVENT event;
 	ALLEGRO_BITMAP *game_icon;
-	ALLEGRO_BITMAP *background;
 private:
 	ALLEGRO_DISPLAY *display;
 	ALLEGRO_TIMER *timer;
 	ALLEGRO_EVENT_QUEUE *event_queue;
-	UI *ui;
 	/*-----Pandash start-----*/
 	Menu *menu;
 	AboutPage *about;

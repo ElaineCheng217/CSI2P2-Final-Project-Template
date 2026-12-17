@@ -23,8 +23,6 @@
 
 // fixed settings
 constexpr char game_icon_img_path[] = "./assets/image/game_icon.png";
-constexpr char game_start_sound_path[] = "./assets/sound/growl.wav";
-constexpr char background_img_path[] = "./assets/image/StartBackground.jpg";
 /*-----Pandash Phase 5 start-----*/
 constexpr char menu_music_path[] = "./assets/sound/MenuMusic.ogg";
 constexpr char game_music_path[] = "./assets/sound/GameMusic.ogg";
@@ -151,13 +149,7 @@ Game::game_init() {
 	// init font setting
 	FC->init();
 
-	ui = new UI();
-	ui->init();
-
-	DC->level->init();
-
 	// game start
-	background = IC->get(background_img_path);
 	debug_log("Game state: change to MENU\n");
 	menu = new Menu();
 	menu->init();
