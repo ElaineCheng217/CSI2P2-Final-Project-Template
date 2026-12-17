@@ -31,6 +31,16 @@ ObstacleManager::spawn() {
 	obstacles.push_back(Obstacle(type, DC->window_width + 10));
 }
 
+// 畫面最右邊gap像素內，沒有任何障礙物就回傳 true（油箱要出現前先檢查）
+bool
+ObstacleManager::right_side_clear(double gap) const {
+	DataCenter *DC = DataCenter::get_instance();
+	for(const Obstacle &o : obstacles) {
+		if(o.get_hitbox().x2 > DC->window_width - gap) return false;
+	}
+	return true;
+}
+
 int
 ObstacleManager::update(double scroll_speed, const Rectangle &panda_box) {
 	using namespace ObstacleManagerSetting;

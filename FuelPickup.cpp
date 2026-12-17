@@ -76,7 +76,7 @@ void FuelPickup::update(double deltaTime,
         // 累積等待時間
         spawnTimer += deltaTime;
 
-        if (spawnTimer >= spawnInterval) {
+        if (spawnTimer >= spawnInterval && canSpawn) {
             spawn(screenWidth);
         }
     }

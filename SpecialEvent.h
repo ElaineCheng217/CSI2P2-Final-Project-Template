@@ -63,6 +63,8 @@ public:
     void defeat();                                
     double getRemainingTime() const;
     SpecialEventType getType() const;
+    double getWindSpawnTime() const;       // 季風在第幾秒出現
+    double getCustomerSpawnTime() const;   // 奧客在第幾秒出現
     SpecialEventState getState() const;
 };
 

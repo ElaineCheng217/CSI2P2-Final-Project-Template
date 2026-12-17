@@ -24,6 +24,7 @@ public:
 	int update(double scroll_speed, const Rectangle &panda_box);
 	void draw() const;
 	void set_spawning(bool on) { spawning = on; }   // 要不要繼續生新的障礙物（快到終點時關掉）
+	bool right_side_clear(double gap) const;  // 畫面最右邊gap像素內有沒有障礙物（沒有=true）
 	void toggle_hitbox() { show_hitbox = !show_hitbox; }   // 按H顯示/隱藏碰撞框（測試用）
 private:
 	void spawn();   // 在畫面右邊生出一個新的障礙物

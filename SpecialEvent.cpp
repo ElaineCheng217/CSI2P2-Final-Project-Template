@@ -300,3 +300,13 @@ void SpecialEvent::drawCountdown(float screenWidth) const {
 SpecialEventState SpecialEvent::getState() const {
     return state;
 }
+
+
+double SpecialEvent::getWindSpawnTime() const {
+    return WIND_SPAWN_TIME;
+}
+
+double SpecialEvent::getCustomerSpawnTime() const {
+    return CUSTOMER_SPAWN_TIME;
+}
+
