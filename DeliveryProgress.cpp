@@ -2,8 +2,6 @@
 #include "data/DataCenter.h"
 #include "data/ImageCenter.h"
 #include <allegro5/allegro_primitives.h>
-#include <cmath>
-
 
 namespace ProgressSetting {
 	constexpr char house_img_path[] = "./assets/image/arrival.png";

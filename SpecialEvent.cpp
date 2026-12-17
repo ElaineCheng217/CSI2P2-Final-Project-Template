@@ -310,16 +310,3 @@ double SpecialEvent::getCustomerSpawnTime() const {
     return CUSTOMER_SPAWN_TIME;
 }
 
-// 再過幾秒會出現下一個事件；現在已經出現了、或兩個都出現過了，就回傳-1
-double SpecialEvent::getTimeToNextEvent() const {
-    if (state != SpecialEventState::WAITING) {
-        return -1;
-    }
-    if (!windSpawned) {
-        return WIND_SPAWN_TIME - travelTime;
-    }
-    if (!customerSpawned) {
-        return CUSTOMER_SPAWN_TIME - travelTime;
-    }
-    return -1;
-}
