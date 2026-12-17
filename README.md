@@ -52,6 +52,14 @@ If `mingw32-make` is not recognized, use `make` instead
 ```powershell
 make release CFLAGS=-shared-libgcc
 ```
+If neither `mingw32-make` nor `make` is recognized, temporarily add the
+provided MinGW to your PATH. Run this in PowerShell from the project root
+directory (it only affects the current PowerShell session):
+
+```powershell
+$env:Path = "$(Resolve-Path '..\MinGW\bin');$env:Path"
+mingw32-make release CFLAGS=-shared-libgcc
+```
 
 ### Using Your Own Compiler (e.g. TDM-GCC)
 
@@ -66,6 +74,22 @@ Replace `PATH_TO_G++` with the actual path to your
 g++.exe, for example `C:\TDM-GCC-64\bin\g++.exe`.
 The `allegro` folder still needs to be next to the
 project folder.
+
+### Runtime Dependencies (DLLs)
+
+The required runtime DLLs are already included in the project root directory:
+
+- `allegro_monolith-5.2.dll` 
+- `allegro_monolith-debug-5.2.dll` 
+- `libgcc_s_seh-1.dll`
+- `libstdc++-6.dll`
+- `libwinpthread-1.dll`
+
+The Makefile does not copy these DLLs during compilation, but since they are
+already in the repository, no extra installation or manual copying is needed.
+Keep them in the same directory as `game.exe`. If running `game.exe` fails
+with a "missing .dll" error, check that these files are still in the project
+root.
 
 ### Run
 
