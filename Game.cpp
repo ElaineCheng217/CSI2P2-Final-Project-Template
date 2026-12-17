@@ -224,6 +224,8 @@ Game::game_update() {
 			
 			panda.update();
 			scrollingbackground.update();
+			// 剩4秒快到終點、或右邊剛生出障礙物時，先不要生油箱
+			fuelPickup.setSpawning(!progress.near_end() && obstacles.right_side_clear(150));
 			fuelPickup.update(1.0 / DC->FPS,DC->window_width);
 			itemPickup.update(1.0/DC->FPS,DC->window_width,scrollingbackground.get_speed());
 
@@ -242,7 +244,8 @@ Game::game_update() {
 
 			}
 			//障礙物移動 + 檢查有沒有撞到熊貓，撞到就扣油
-			obstacles.set_spawning(!progress.near_end());//快到終點不再生新的
+			// 快到終點、或油箱還在右邊時，先不要生障礙物
+			obstacles.set_spawning(!progress.near_end() && fuelPickup.getRight() < DC->window_width - 150);
 			Rectangle panda_box(panda.getLeft(), panda.getTop(), panda.getRight(), panda.getBottom());
 			int damage = obstacles.update(scrollingbackground.get_speed(), panda_box);
 			if(damage > 0) {
@@ -353,9 +356,10 @@ Game::game_draw() {
 			obstacles.draw(); 
 			specialEvent.draw();  
 			panda.draw();
+			progress.draw_alarm(specialEvent.getState() == SpecialEventState::APPROACHING); 
 			fuel.draw(); 
 			specialEvent.drawCountdown(DC->window_width);
-			progress.draw_bar();   
+			progress.draw_bar(specialEvent.getWindSpawnTime(), specialEvent.getCustomerSpawnTime());
 			backpack.draw();       
 			pausemenu.draw_pause_button();    
 			break;
@@ -366,9 +370,10 @@ Game::game_draw() {
 			obstacles.draw();
 			panda.draw();
 			specialEvent.draw();  
+			progress.draw_alarm(specialEvent.getState() == SpecialEventState::APPROACHING);  
 			fuel.draw();
 			specialEvent.drawCountdown(DC->window_width);
-			progress.draw_bar();
+			progress.draw_bar(specialEvent.getWindSpawnTime(), specialEvent.getCustomerSpawnTime());
 			backpack.draw();
 			pausemenu.draw();
 			break;
